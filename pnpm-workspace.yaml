@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
+ignoredBuiltDependencies:
+  - '@embedded-postgres/windows-x64'

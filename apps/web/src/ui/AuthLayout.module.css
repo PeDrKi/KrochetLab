@@ -1,0 +1,33 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  overflow: hidden;
+}
+.motif {
+  position: absolute;
+  width: max(62rem, 130vmin);
+  color: var(--pink-line);
+  opacity: 0.55;
+}
+.card {
+  position: relative;
+  width: min(100%, 25rem);
+  display: grid;
+  gap: 1.25rem;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 1.25rem;
+}
+.brand {
+  font-weight: 700;
+  color: var(--cobalt);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}

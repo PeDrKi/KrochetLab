@@ -1,0 +1,41 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+}
+.brand {
+  font-weight: 700;
+  color: var(--cobalt);
+}
+.main {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  background: #fff;
+  border-radius: 1.25rem;
+}
+.motif {
+  width: min(14rem, 60vw);
+  color: var(--cobalt);
+}
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,17 @@
+{
+  "name": "krochetlab",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "init-env": "node scripts/init-env.mjs",
+    "db": "pnpm --filter @krochet/api db",
+    "db:migrate": "pnpm --filter @krochet/api db:migrate",
+    "dev": "pnpm --filter @krochet/pattern build && pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @krochet/pattern build && pnpm -r typecheck",
+    "test": "pnpm --filter @krochet/pattern build && pnpm -r test"
+  },
+  "devDependencies": { "pnpm": "10.34.10", "typescript": "~6.0.3" }
+}

@@ -14,6 +14,7 @@ export async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false })
   // Better Auth reads the raw body, so it must come before the JSON parser.
   app.getHttpAdapter().getInstance().all('/api/auth/{*path}', toNodeHandler(auth))
-  app.useBodyParser('json')
+  // Room for the largest chart people really write; the default is 100 kB.
+  app.useBodyParser('json', { limit: '1mb' })
   return app
 }

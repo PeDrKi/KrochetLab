@@ -4,7 +4,7 @@
 
 - `apps/web`: giao diện (React, Vite)
 - `apps/api`: máy chủ (NestJS, Better Auth, Prisma)
-- `packages/pattern`: định dạng dữ liệu chart dùng chung
+- `packages/pattern`: định dạng chart, bộ đọc ký hiệu và đếm mũi, dùng chung cho web và API
 
 ## Chạy trên Windows
 

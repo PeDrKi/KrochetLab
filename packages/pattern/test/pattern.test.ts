@@ -171,3 +171,10 @@ test('switching notation keeps every count', () => {
   expect(english.parts[0]!.rounds.map((r) => r.text)).toEqual(['MR, 6 sc (6)', '6 inc (12)'])
   expect(setNotation(english, 'xva')).toEqual(doc)
 })
+
+test('a repeat may be written with *, × or x', () => {
+  for (const text of ['(X, V)*6 (18)', '(X, V) × 6 (18)', '[sc, inc] * 6 (18)']) {
+    expect(parseRound(text, 12)).toMatchObject({ ok: true, used: 12, made: 18, stated: 18 })
+    expect(explainRound(text, 12)).toBe('Lặp 6 lần: 1 mũi đơn, rồi 1 mũi tăng.')
+  }
+})

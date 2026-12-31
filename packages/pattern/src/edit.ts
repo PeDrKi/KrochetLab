@@ -17,7 +17,7 @@ function splice(t: Typing, below: number, make: (left: string, right: string, pi
   let end = Math.min(t.end, body.length)
   if (start === end) {
     while (/[a-z0-9]/i.test(body[start - 1] ?? '') && /[a-z0-9]/i.test(body[start] ?? '')) start++
-    if (body[start - 1] === ')') start += body.slice(start).match(/^\s*x\s*\d+/i)?.[0].length ?? 0
+    if (body[start - 1] === ')') start += body.slice(start).match(/^\s*[x*×]\s*\d+/i)?.[0].length ?? 0
     end = start
   }
   const [left, right] = make(body.slice(0, start), body.slice(end), body.slice(start, end))

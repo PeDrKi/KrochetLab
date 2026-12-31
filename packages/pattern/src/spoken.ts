@@ -34,7 +34,7 @@ const WHOLE_ROUND =
 /** `below` is the stitch count of the round below, for "in every stitch". */
 export function fromWords(text: string, below = 0): string {
   // Runs of spaces make the patterns below very slow, so they go first.
-  let s = text.normalize('NFC').replace(/\s+/g, ' ')
+  let s = text.normalize('NFC').replace(/\s+/g, ' ').replace(/([)\]])\s*[*×]\s*(?=\d)/g, '$1 x ')
   for (const [from, n, suffix] of ORDINALS) s = s.replace(from, (m) => (/thứ/i.test(m) ? `thứ ${n}` : n + suffix))
   for (const [from, symbol] of STITCH_NAMES) s = s.replace(from, symbol)
   s = chains(s.replace(CHAIN_OF_1, 'CH $1, $3 in $2nd ch from hook')).replace(TO_CHAIN_END, '$1*')

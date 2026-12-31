@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { AddressInfo } from 'node:net'
-import { patternSummarySchema } from '@krochet/pattern'
+import { blankChart, patternSchema, patternSummarySchema } from '@krochet/pattern'
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { sendEmail } from '../src/email.ts'
@@ -26,9 +26,9 @@ afterAll(async () => {
 beforeEach(() => vi.mocked(sendEmail).mockClear())
 
 // Each call uses its own client IP unless the test is about the rate limit.
-function call(path: string, { body, cookie = '', ip = `10.0.0.${++ipCounter}` }: { body?: object; cookie?: string; ip?: string } = {}) {
+function call(path: string, { body, cookie = '', ip = `10.0.0.${++ipCounter}`, method = body ? 'POST' : 'GET' }: { body?: object; cookie?: string; ip?: string; method?: string } = {}) {
   return fetch(base + path, {
-    method: body ? 'POST' : 'GET',
+    method,
     redirect: 'manual',
     headers: { origin: ORIGIN, cookie, 'x-forwarded-for': ip, ...(body && { 'content-type': 'application/json' }) },
     body: body && JSON.stringify(body),
@@ -126,7 +126,7 @@ test('rate limit is stored in the database', async () => {
 
 test('patterns are visible only to their owner', async () => {
   const [lan, mai] = [await verifiedUser(), await verifiedUser()]
-  const doc = { schemaVersion: 1 }
+  const doc = blankChart()
   await prisma.pattern.createMany({
     data: [
       { ownerId: lan.id, title: 'Gấu bông của Lan', doc },
@@ -139,6 +139,52 @@ test('patterns are visible only to their owner', async () => {
   expect(await list(lan.cookie)).toEqual(['Gấu bông của Lan'])
   expect(await list(mai.cookie)).toEqual(['Khăn của Mai'])
   expect((await call('/api/patterns')).status).toBe(401)
+})
+
+test('create, save, reopen and delete a chart', async () => {
+  const { cookie } = await verifiedUser()
+  const created = await call('/api/patterns', { cookie, body: {} })
+  expect(created.status).toBe(201)
+  const path = `/api/patterns/${(await created.json()).id}`
+  const read = async () => patternSchema.parse(await (await call(path, { cookie })).json())
+  expect(await read()).toMatchObject({ title: '', revision: 1, stitchTotal: 6, doc: blankChart() })
+
+  const doc = blankChart()
+  doc.parts[0]!.rounds.push({ text: '6V (12)', color: 1 })
+  const save = (revision: number, title: string, extra = {}) =>
+    call(path, { method: 'PUT', cookie, body: { title, doc, stitchTotal: 18, revision, ...extra } })
+  expect(await (await save(1, 'Thỏ')).json()).toEqual({ revision: 2 })
+  expect(await read()).toMatchObject({ title: 'Thỏ', revision: 2, stitchTotal: 18, doc })
+
+  // A second tab that still has revision 1 must not overwrite it.
+  const stale = await save(1, 'Bản cũ')
+  expect(stale.status).toBe(409)
+  expect(await stale.json()).toMatchObject({ revision: 2 })
+  const race = await Promise.all([save(2, 'A'), save(2, 'B')])
+  expect(race.map((r) => r.status).sort()).toEqual([200, 409])
+
+  expect((await save(3, 'Sai', { doc: { schemaVersion: 1 } })).status).toBe(400)
+  expect((await save(3, 'Sai', { status: 'done' })).status).toBe(400)
+  expect((await read()).revision).toBe(3)
+
+  expect((await call(path, { method: 'DELETE', cookie })).status).toBe(204)
+  expect((await call(path, { cookie })).status).toBe(404)
+  expect((await save(3, 'Đã xoá')).status).toBe(404)
+  expect(await (await call('/api/patterns', { cookie })).json()).toEqual([])
+})
+
+test("another person's chart looks like it does not exist", async () => {
+  const [lan, mai] = [await verifiedUser(), await verifiedUser()]
+  const path = `/api/patterns/${(await (await call('/api/patterns', { cookie: lan.cookie, body: {} })).json()).id}`
+  const body = { title: 'Của Mai', doc: blankChart(), stitchTotal: 0, revision: 1 }
+  for (const cookie of [mai.cookie, '']) {
+    const status = cookie ? 404 : 401
+    expect((await call(path, { cookie })).status).toBe(status)
+    expect((await call(path, { method: 'PUT', cookie, body })).status).toBe(status)
+    expect((await call(path, { method: 'DELETE', cookie })).status).toBe(status)
+  }
+  expect((await call('/api/patterns/khong-co', { cookie: lan.cookie })).status).toBe(404)
+  expect((await call(path, { cookie: lan.cookie })).status).toBe(200)
 })
 
 test('health and sign-in options need no session', async () => {

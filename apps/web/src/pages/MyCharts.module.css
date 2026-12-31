@@ -14,6 +14,13 @@
   gap: 1.5rem;
   padding: 1rem clamp(1rem, 4vw, 3rem) 3rem;
 }
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
 .empty {
   display: grid;
   justify-items: center;
@@ -34,8 +41,17 @@
   list-style: none;
 }
 .list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
   padding: 1rem 1.25rem;
   background: #fff;
   border-radius: 1rem;
   overflow-wrap: anywhere;
+}
+.list a {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-weight: 600;
 }
